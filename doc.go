@@ -164,7 +164,8 @@
 // # File Uploads
 //
 // Function arguments with a type implementing fs.FileReader,
-// like fs.File or fs.FileReader, automatically get file upload fields.
+// like fs.File or fs.FileReader of the package unger.software/go-fs,
+// automatically get file upload fields.
 // They are only taken from files uploaded with the form
 // and passed as fs.File of the multipart form file,
 // which is only readable while the request is handled.
@@ -209,6 +210,10 @@
 // that converts strings to fs.FileReader. NewHandler rejects arguments
 // with file types in struct fields and maps, but can't detect types
 // that read a file path in their own UnmarshalJSON or UnmarshalText method.
+// File types are recognized only from the module unger.software/go-fs:
+// NewHandler rejects arguments with types of its former module path
+// github.com/ungerik/go-fs, which Go treats as different types,
+// but can't detect file types of other modules.
 //
 // # Complete Example
 //

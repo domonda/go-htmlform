@@ -9,7 +9,7 @@ This package was the `htmlform` module of `github.com/domonda/go-function`
 until its release `htmlform/v0.7.1`. Its earlier changes are documented in the
 [go-function changelog](https://github.com/domonda/go-function/blob/main/CHANGELOG.md).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-07
 
 ### Added
 
@@ -29,12 +29,21 @@ until its release `htmlform/v0.7.1`. Its earlier changes are documented in the
 
 ### Changed
 
+- **Breaking:** `htmlform` uses go-fs under its new module path `unger.software/go-fs`
+  instead of `github.com/ungerik/go-fs`. Go treats `fs.File` and `fs.FileReader`
+  from the two paths as different types, and `htmlform` recognizes file arguments by the types of `unger.software/go-fs` only.
+  `htmlform.NewHandler` returns an error for an argument that is, or contains,
+  a type of `github.com/ungerik/go-fs`: such an argument still compiles,
+  but it would get a text field instead of a file upload, and the submitted text
+  would be the path of a file on the server. Change the go-fs imports
+  of wrapped functions to `unger.software/go-fs` in the same step.
+- **Breaking:** requires Go 1.27, which `github.com/domonda/golog` v1.5.0 requires.
 - **Breaking:** the module path is `github.com/domonda/go-htmlform`
   instead of `github.com/domonda/go-function/htmlform`.
 - **Breaking:** requires the v1.0.0 API of `github.com/domonda/go-function`, see its changelog.
-- **Breaking:** requires `github.com/ungerik/go-fs` v1.0.0-rc.8 instead of a pseudo-version,
-  which opens every upload by its own file and field name: names like `report%201.pdf`
-  or with a `"` no longer answer 404, and a file named `..%2Fother%2Fx.txt` no longer reads
+- **Breaking:** requires `unger.software/go-fs` v1.0.0 instead of a pseudo-version
+  of `github.com/ungerik/go-fs`, which opens every upload by its own file and field name:
+  names like `report%201.pdf` or with a `"` no longer answer 404, and a file named `..%2Fother%2Fx.txt` no longer reads
   the upload of the field `other`. `ReadAll` and `ReadAllString` of go-fs files take a context.
   The handler parses uploads with `multipartfs.NewFromRequest` and registers the file system
   for the duration of the request, because go-fs v1 removed `multipartfs.FromRequestForm`.

@@ -1,18 +1,18 @@
 module github.com/domonda/go-htmlform
 
-go 1.26.0
+go 1.27.0
 
 require (
-	github.com/domonda/go-function v0.7.2-0.20261020082606-10f3cb08e787
-	github.com/domonda/golog v0.0.0-20251017132449-0f47932ca3b1
+	github.com/domonda/go-function v1.0.0
+	github.com/domonda/golog v1.5.0
 	github.com/stretchr/testify v1.12.1
-	github.com/ungerik/go-fs v1.0.0-rc.8
 	github.com/ungerik/go-httpx v0.0.0-20251017073014-97cd3c51cbda
+	unger.software/go-fs v1.0.0
 )
 
 require (
 	github.com/aymanbagabas/go-osc52/v2 v2.0.1 // indirect
-	github.com/domonda/go-encjson v0.0.0-20250402115751-77a50fd88c01 // indirect
+	github.com/domonda/go-encjson v1.0.0 // indirect
 	github.com/fsnotify/fsnotify v1.10.1 // indirect
 	github.com/h2non/filetype v1.1.3 // indirect
 	github.com/lucasb-eyer/go-colorful v1.4.1 // indirect
@@ -22,5 +22,5 @@ require (
 	github.com/rivo/uniseg v0.4.7 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/sys v0.50.0 // indirect
-	golang.org/x/term v0.47.0 // indirect
+	golang.org/x/term v0.48.0 // indirect
 )
