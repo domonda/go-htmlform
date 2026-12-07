@@ -48,7 +48,7 @@ http.Handle("/create-user", handler)
 A GET request shows the form, a POST request calls `CreateUser` with the parsed
 values. Submissions are protected against cross-site request forgery and limited
 in size. Arguments of file types like `fs.File` of
-[go-fs](https://github.com/ungerik/go-fs) get upload fields.
+[go-fs](https://unger.software/go-fs) get upload fields.
 
 See the [package documentation](https://pkg.go.dev/github.com/domonda/go-htmlform)
 for field types, validators, options, custom templates and the security notes,

@@ -15,12 +15,23 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ungerik/go-fs"
-	"github.com/ungerik/go-fs/multipartfs"
 	"github.com/ungerik/go-httpx/httperr"
+	"unger.software/go-fs"
+	"unger.software/go-fs/multipartfs"
 
 	"github.com/domonda/go-function"
 	"github.com/domonda/go-function/httpfun"
+)
+
+const (
+	// goFSModulePath is the module path of the go-fs types
+	// that htmlform recognizes as file types.
+	goFSModulePath = "unger.software/go-fs"
+
+	// oldGoFSModulePath is the former module path of go-fs.
+	// Its types are different types than those of goFSModulePath,
+	// so htmlform doesn't recognize them as file types.
+	oldGoFSModulePath = "github.com/ungerik/go-fs"
 )
 
 var (
@@ -137,6 +148,9 @@ func NewHandler(wrappedFunc function.Wrapper, title string, resultWriter httpfun
 	for i, argType := range wrappedFunc.ArgTypes() {
 		if i == 0 && wrappedFunc.ContextArg() || argNames[i] == "_" {
 			continue
+		}
+		if oldType := typeFromModule(argType, oldGoFSModulePath); oldType != nil {
+			return nil, fmt.Errorf("htmlform: argument %q of type %s of function %s uses the type %s of the old go-fs module path %s, which htmlform doesn't recognize as file type, so a text value would be the path of a file on the server: import %s instead", argNames[i], argType, wrappedFunc, oldType, oldGoFSModulePath, goFSModulePath)
 		}
 		switch {
 		case isFileArgType(argType):
@@ -759,6 +773,44 @@ func nestedFileType(argType reflect.Type) reflect.Type {
 				}
 				if fileType := find(field.Type); fileType != nil {
 					return fileType
+				}
+			}
+		}
+		return nil
+	}
+	return find(argType)
+}
+
+// typeFromModule returns a type declared in a package of the module modulePath
+// that argType is, or has as element, map key or value, or exported struct field type,
+// or nil if there is none.
+func typeFromModule(argType reflect.Type, modulePath string) reflect.Type {
+	visited := make(map[reflect.Type]bool)
+	var find func(t reflect.Type) reflect.Type
+	find = func(t reflect.Type) reflect.Type {
+		if visited[t] {
+			return nil
+		}
+		visited[t] = true
+		if pkgPath := t.PkgPath(); pkgPath == modulePath || strings.HasPrefix(pkgPath, modulePath+"/") {
+			return t
+		}
+		switch t.Kind() {
+		case reflect.Pointer, reflect.Slice, reflect.Array:
+			return find(t.Elem())
+		case reflect.Map:
+			if found := find(t.Key()); found != nil {
+				return found
+			}
+			return find(t.Elem())
+		case reflect.Struct:
+			for field := range t.Fields() {
+				if !field.IsExported() && !field.Anonymous {
+					// Not set from JSON
+					continue
+				}
+				if found := find(field.Type); found != nil {
+					return found
 				}
 			}
 		}

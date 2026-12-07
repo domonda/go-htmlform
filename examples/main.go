@@ -10,8 +10,8 @@ import (
 	"reflect"
 	"time"
 
-	"github.com/ungerik/go-fs"
 	"github.com/ungerik/go-httpx/httperr"
+	"unger.software/go-fs"
 
 	"github.com/domonda/go-function"
 	"github.com/domonda/go-function/httpfun"
